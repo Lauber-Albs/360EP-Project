@@ -1,0 +1,4 @@
+.vscode/
+__pycache__/
+ep_venv/
+*.sqlite3
