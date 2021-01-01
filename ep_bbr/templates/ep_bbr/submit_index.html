@@ -7,6 +7,30 @@
 {% endblock extra_head %}
 
 {% block content %}
-    <h1>Submit form</h1>
-    <!-- FORM HERE -->
+    <form action="" id="building-data-input">
+        <input type="text" id="streetname" name="streetname" placeholder="Vej Navn"><br>
+        <input type="number" id="streetnum" name="streetnum" value="Vejnr" placeholder="Vej Nummer"><br>
+        <input type="number" id="postalcode" name="postalcode" value="Post nr" placeholder="Post Nummer"><br>
+        <input type="text" id="city" name="city" placeholder="By"><br>
+        <input type="submit" value="Beregn">
+    </form>
+    <style>
+    #building-data-input {
+        text-align: center;
+        justify-items: center;
+        align-content: center;
+        align-self: center;
+    }
+    #building-data-input input {
+        margin-bottom: 1%;
+        margin-top: 1%;
+        appearance: none;
+        border: 3px solid #00A19A;
+        border-radius: 5px;
+    }
+
+    #building-data-input input:focus {
+        appearance: none;
+    }
+    </style>
 {% endblock content %}
