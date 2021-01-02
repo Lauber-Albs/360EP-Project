@@ -1,0 +1,98 @@
+def find_energy_label_of_building(last_construction_year):
+    """
+        Find the corresponding energy label for a building
+        out from it's last construction year.
+
+        PARAMETERS:
+        :last_construction_year: - The last construction year;
+            either the original construction year of the house or the last reconstruction year.
+    """
+    if last_construction_year >= 1900 and last_construction_year < 1962:
+        # Energy label D-G
+        return 'D-G'
+    elif last_construction_year >= 1962 and last_construction_year < 1973:
+        # Energy label D-F
+        return 'D-F'
+    elif last_construction_year >= 1973 and last_construction_year < 1999:
+        # Energy label C-E
+        return 'C-E'
+    elif last_construction_year >= 1999 and last_construction_year < 2009:
+        # Energy label B-C
+        return 'B-C'
+    else:
+        # Energy label A-B
+        return 'A-B'
+
+
+def calculate_expenses(registered_area, last_construction_year):
+    """
+        Calculate the minimum and maximum expenses per kilowatthour per year. (kWh/y)
+        PARAMETERS:
+        :registered_area: - The registered area of the lot.
+        :last_construction_year: - The last construction year;
+            either the original construction year of the house or the last reconstruction year.
+        
+        :return: [min_expense, max_expense]
+    """
+    # Energy classes in kilowatt/m2/year
+    energy_classes_kwhm2y = {'A2020': 27, 'A2015': 30, 'A2010': 52.5,
+        'B': 70, 'C': 110, 'D': 150, 'E': 190, 'F-G': 240}
+    add_x_area = {'A2020': 0, 'A2015': 1000, 'A2010': 1650, 
+        'B': 2200, 'C': 3200, 'D': 4200, 'E': 5200, 'F-G': 6500}
+    
+    # Calculating expenses out from the energy class(es) is done using this formula:
+    # <kWh/m2/year> * <registered_area> + <x/area>
+    # where <kWh/m2/year> is based also on the last construction year,
+    # which will tell if it's an A2020, A2015 or A2010 energy class.
+    if last_construction_year >= 2009 and last_construction_year < 2015:
+        # Smallest possible expenses: A2010
+        # Biggest possible expenses: B
+        min_expense = energy_classes_kwhm2y['A2010'] \
+            * registered_area + add_x_area['A2010']
+        max_expense = energy_classes_kwhm2y['B'] \
+            * registered_area + add_x_area['B']
+    elif last_construction_year >= 1999 and last_construction_year < 2010:
+        # Smallest possible expenses: B
+        # Biggest possible expenses: C
+        min_expense = energy_classes_kwhm2y['B'] \
+            * registered_area + add_x_area['B']
+        max_expense = energy_classes_kwhm2y['C'] \
+            * registered_area + add_x_area['C']
+    elif last_construction_year >= 1973 and last_construction_year < 1999:
+        # Smallest possible expenses: C
+        # Biggest possible expenses: E
+        min_expense = energy_classes_kwhm2y['C'] \
+            * registered_area + add_x_area['C']
+        max_expense = energy_classes_kwhm2y['E'] \
+            * registered_area + add_x_area['E']
+    elif last_construction_year >= 1900 and last_construction_year < 1973:
+        # Smallest possible expenses: D
+        # Biggest possible expenses: F-G
+        min_expense = energy_classes_kwhm2y['D'] \
+            * registered_area + add_x_area['D']
+        max_expense = energy_classes_kwhm2y['F-G'] \
+            * registered_area + add_x_area['F-G']
+    
+    return [min_expense, max_expense]
+
+
+def calculate_heat_expense(registered_area):
+    """
+        Calculate the estimated expense for heat consumtion. (Monthly)
+        PARAMETERS:
+        :registered_area: - The registered area of the lot.
+
+        :return: reachable_heat_expense
+    """
+    # VP dim calculations
+    gaf = 52.5 * registered_area + 1650 / registered_area
+    SCOP = 5.25
+    energy_el = gaf / (SCOP * 0.9)
+    power_price = 2.3
+    power_expense_yearly = energy_el * power_price
+
+    # Calculate reachable consumption.
+    expense_lv_vp = power_expense_yearly
+    reachable_heat_expense = expense_lv_vp / 12 # Monthly
+
+    return reachable_heat_expense

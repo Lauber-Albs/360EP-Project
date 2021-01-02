@@ -45,6 +45,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 
 from .forms import AddressSubmitForm
+from . import functions as func
 
 def submit_index(request):
     """
@@ -57,20 +58,24 @@ def submit_index(request):
     else:
         # POST Data submitted - Process data with API.
         form = AddressSubmitForm(data=request.POST)
-
-        return HttpResponseRedirect(reverse('ep_bbr:result', args=[form]))
+        if form.is_valid():
+            request.session['as_form_streetname'] = form.cleaned_data['street_name']
+            request.session['as_form_streetnumber'] = form.cleaned_data['street_number']
+            request.session['as_form_zipcode'] = form.cleaned_data['zip_code']
+            return HttpResponseRedirect(reverse('ep_bbr:result'))
     
     context = {'form': form}
-    return render(request, 'ep_bbr/submit_index.html')
+    return render(request, 'ep_bbr/submit_index.html', context)
 
 
-def result(request, submitted_address):
+def result(request):
     """
         Calculating the result and displaying it at last.
         STEPS FOR CALCULATING RESULTS TO RETURN:
         DATA NEEDED:
         :Total area of lot:
         :Construction year of house/building on lot:
+        :Reconstruction year (Will be used instead of construction year if done at least once):
 
         STEP 1:
         Retrieve the JSON data for the home address itself to find the title number (matrikelnummer)
@@ -81,10 +86,11 @@ def result(request, submitted_address):
     """
     # Retrieve JSON Data for Home Address through BBR API.
     # FORMAT FOR <ADGANGSADRESSER>: ROAD-NAME HOUSE-NUMBER, ZIP-CODE
+    # Use request.session dictionary to retrieve all the information submitted from frontend.
     address_data = requests.get("https://dawa.aws.dk/adgangsadresser?q=" 
-        + submitted_address.cleaned_data['road-name'].lowercase().title().strip()
-        + " " + submitted_address.cleaned_data['house-number'] + ", "
-        + submitted_address.cleaned_data['zip-code']).json()[0]
+        + request.session.get('as_form_streetname', None).lower().title().strip()
+        + " " + request.session.get('as_form_streetnumber', None) + ", "
+        + request.session.get('as_form_zipcode', None)).json()[0]
     
     # Get the ID for later use when finding building data.
     address_id = address_data['id'] # The ID of the home address
@@ -93,14 +99,46 @@ def result(request, submitted_address):
     lot_data = requests.get(address_data['jordstykke']['href']).json()
     registered_area = lot_data['registreretareal']
 
-    # Find the construction year.
+    # Get data of the building on the lot.
     building_data = requests.get('https://dawa.aws.dk/bbrlight/bygninger?adgangsadresseid='
-        + address_id)
-    construction_year = building_data['OPFOERELSE_AAR']
+    + address_id).json()
+
+    # Check if there has been a reconstruction of the house. (Ombygningsår)
+    # If done, then use reconstruction instead of the construction year.
+    reconstruction_year = building_data[0]['OMBYG_AAR']
+    # Find the construction year. (Opførelsesåret)
+    construction_year = building_data[0]['OPFOERELSE_AAR']
 
     # All data needed have been collected. Calculate final result.
-    # TODO
+    # Get the energy label of the house,
+    # and get the minimum and maximum expenses per kilowatt per year used.
+    if reconstruction_year != 0:
+        energy_label = func.find_energy_label_of_building(reconstruction_year)
+        minimum_expense, maximum_expense = func.calculate_expenses(registered_area, reconstruction_year)
+    else:
+        energy_label = func.find_energy_label_of_building(construction_year)
+        minimum_expense, maximum_expense = func.calculate_expenses(registered_area, construction_year)
+    
+    gas_price = 7.5
+    yearly_expenses_min = minimum_expense * gas_price / 11 / 0.9
+    yearly_expenses_max = maximum_expense * gas_price / 11 / 0.9
 
-    context = {'registered_area': registered_area, 'construction_year': construction_year}
+    expenses_min_monthly = yearly_expenses_min / 12
+    expenses_max_monthly = yearly_expenses_max / 12
+
+    reachable_heat_expense = func.calculate_heat_expense(registered_area)
+
+    # Calculate how much potential there is to save money.
+    saving_potential_min_expense = (expenses_min_monthly \
+        - reachable_heat_expense) / expenses_min_monthly
+    saving_potential_max_expense = (expenses_max_monthly \
+        - reachable_heat_expense) / expenses_max_monthly
+
+    context = {'energy_label': energy_label,
+        'yearly_expenses_min': yearly_expenses_min,
+        'yearly_expenses_max': yearly_expenses_max,
+        'saving_potential_min_expense': saving_potential_min_expense * 100, # Percent
+        'saving_potential_max_expense': saving_potential_max_expense * 100} # Percent
+    
     return render(request, 'ep_bbr/result.html', context)
  

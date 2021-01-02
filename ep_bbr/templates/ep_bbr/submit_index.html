@@ -7,11 +7,10 @@
 {% endblock extra_head %}
 
 {% block content %}
-    <form action="" id="building-data-input">
-        <input type="text" id="streetname" name="streetname" placeholder="Vej Navn"><br>
-        <input type="number" id="streetnum" name="streetnum" value="Vejnr" placeholder="Vej Nummer"><br>
-        <input type="number" id="postalcode" name="postalcode" value="Post nr" placeholder="Post Nummer"><br>
-        <input type="text" id="city" name="city" placeholder="By"><br>
+    <form action="{% url 'ep_bbr:submit_index' %}" method='POST' id="building-data-input">
+        {% csrf_token %}
+        {{ form.as_p }}
+
         <input type="submit" value="Beregn">
     </form>
     <style>

@@ -1,0 +1,14 @@
+{% extends 'ep_bbr/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'stylefiles/css/result_style.css' %}">
+{% endblock extra_head %}
+
+{% block content %}
+    <h2>Energy label: {{ energy_label }}</h2>
+    <h2>Årlige minimumsomkostninger: {{ yearly_expenses_min | floatformat:2 }} kr.</h2>
+    <br><h2>Årlige maximumsomkostninger: {{ yearly_expenses_max | floatformat:2 }} kr.</h2>
+    <br><h2>Besparingspotentiale (for minimumsomkostninger): {{ saving_potential_min_expense | floatformat:2 }} %</h2>
+    <br><h2>Besparingspotentiale (for maximumsomkostninger): {{ saving_potential_max_expense | floatformat:2 }} %</h2>
+{% endblock content %}
