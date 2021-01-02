@@ -85,13 +85,21 @@ def result(request):
         STEP 3:
         Find the construction year of the house/building on the lot.
     """
+    # Initiate main calculation functions.
+    main_calc_functions = func.Calculations()
+
     # Retrieve JSON Data for Home Address through BBR API.
     # FORMAT FOR <ADGANGSADRESSER>: ROAD-NAME HOUSE-NUMBER, ZIP-CODE
     # Use request.session dictionary to retrieve all the information submitted from frontend.
-    address_data = requests.get("https://dawa.aws.dk/adgangsadresser?q=" 
-        + request.session.get('as_form_streetname', None).lower().title().strip()
-        + " " + request.session.get('as_form_streetnumber', None) + ", "
-        + request.session.get('as_form_zipcode', None)).json()[0]
+    try:
+        address_data = requests.get("https://dawa.aws.dk/adgangsadresser?q=" 
+            + request.session.get('as_form_streetname', None).lower().title().strip()
+            + " " + request.session.get('as_form_streetnumber', None) + ", "
+            + request.session.get('as_form_zipcode', None)).json()[0]
+    except IndexError:
+        # Failure - incorrect address entered.
+        request.session['failure_reason'] = struct.failure_reasons.incorrect_address
+        return HttpResponseRedirect(reverse('ep_bbr:result_failed'))
     
     # Get the ID for later use when finding building data.
     address_id = address_data['id'] # The ID of the home address
@@ -120,10 +128,10 @@ def result(request):
     # and get the minimum and maximum expenses per kilowatt per year used.
     if reconstruction_year != 0:
         energy_label = func.find_energy_label_of_building(reconstruction_year)
-        minimum_expense, maximum_expense = func.calculate_expenses(registered_area, reconstruction_year)
+        minimum_expense, maximum_expense = main_calc_functions.calculate_expenses(registered_area, reconstruction_year)
     else:
-        energy_label = func.find_energy_label_of_building(construction_year)
-        minimum_expense, maximum_expense = func.calculate_expenses(registered_area, construction_year)
+        energy_label = main_calc_functions.find_energy_label_of_building(construction_year)
+        minimum_expense, maximum_expense = main_calc_functions.calculate_expenses(registered_area, construction_year)
     
     gas_price = 7.5
     yearly_expenses_min = minimum_expense * gas_price / 11 / 0.9
@@ -132,7 +140,7 @@ def result(request):
     expenses_min_monthly = yearly_expenses_min / 12
     expenses_max_monthly = yearly_expenses_max / 12
 
-    reachable_heat_expense = func.calculate_heat_expense(registered_area)
+    reachable_heat_expense = main_calc_functions.calculate_heat_expense(registered_area)
 
     # Calculate how much potential there is to save money.
     saving_potential_min_expense = (expenses_min_monthly \
@@ -156,6 +164,6 @@ def result_failed(request):
     """
     # Get reason from request.session dictionary.
     freason = request.session.get('failure_reason')
-    
+
     context = {'freason': freason}
     return render(request, 'ep_bbr/result_failed.html', context)
