@@ -46,6 +46,7 @@ from django.urls import reverse
 
 from .forms import AddressSubmitForm
 from . import functions as func
+from . import structures as struct
 
 def submit_index(request):
     """
@@ -109,6 +110,11 @@ def result(request):
     # Find the construction year. (Opførelsesåret)
     construction_year = building_data[0]['OPFOERELSE_AAR']
 
+    if reconstruction_year > 2014 or construction_year > 2014:
+        # Then return to fail page - The house is too new.
+        request.session['failure_reason'] = struct.failure_reasons.house_too_new
+        return HttpResponseRedirect(reverse('ep_bbr:result_failed'))
+
     # All data needed have been collected. Calculate final result.
     # Get the energy label of the house,
     # and get the minimum and maximum expenses per kilowatt per year used.
@@ -142,3 +148,14 @@ def result(request):
     
     return render(request, 'ep_bbr/result.html', context)
  
+
+def result_failed(request):
+    """
+    Result failed.
+    Show reason for failure.
+    """
+    # Get reason from request.session dictionary.
+    freason = request.session.get('failure_reason')
+    
+    context = {'freason': freason}
+    return render(request, 'ep_bbr/result_failed.html', context)

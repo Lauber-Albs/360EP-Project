@@ -1,0 +1,12 @@
+{% extends 'ep_bbr/base.html' %}
+{% load static %}
+
+{% block extra_head %}
+    <link rel="stylesheet" type="text/css" href="{% static 'stylefiles/css/result_failed_style.css' %}">
+{% endblock extra_head %}
+
+{% block content %}
+    <h1>Failed getting result</h1>
+    <h2>REASON:</h2>
+    <br><h4>{{ freason }}</h4>
+{% endblock content %}
