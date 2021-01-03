@@ -57,30 +57,30 @@ class Calculations():
             # Smallest possible expenses: A2010
             # Biggest possible expenses: B
             min_expense = self.energy_classes_kwhm2y['A2010'] \
-                * registered_area + self.add_x_area['A2010']
+                * registered_area + self.add_x_area['A2010'] / registered_area
             max_expense = self.energy_classes_kwhm2y['B'] \
-                * registered_area + self.add_x_area['B']
+                * registered_area + self.add_x_area['B'] / registered_area
         elif last_construction_year >= self.cy_range_low_high[3] and last_construction_year < self.cy_range_low_high[4]:
             # Smallest possible expenses: B
             # Biggest possible expenses: C
             min_expense = self.energy_classes_kwhm2y['B'] \
-                * registered_area + self.add_x_area['B']
+                * registered_area + self.add_x_area['B'] / registered_area
             max_expense = self.energy_classes_kwhm2y['C'] \
-                * registered_area + self.add_x_area['C']
+                * registered_area + self.add_x_area['C'] / registered_area
         elif last_construction_year >= self.cy_range_low_high[2] and last_construction_year < self.cy_range_low_high[3]:
             # Smallest possible expenses: C
             # Biggest possible expenses: E
             min_expense = self.energy_classes_kwhm2y['C'] \
-                * registered_area + self.add_x_area['C']
+                * registered_area + self.add_x_area['C'] / registered_area
             max_expense = self.energy_classes_kwhm2y['E'] \
-                * registered_area + self.add_x_area['E']
+                * registered_area + self.add_x_area['E'] / registered_area
         elif last_construction_year >= self.cy_range_low_high[0] and last_construction_year < self.cy_range_low_high[2]:
             # Smallest possible expenses: D
             # Biggest possible expenses: F-G
             min_expense = self.energy_classes_kwhm2y['D'] \
-                * registered_area + self.add_x_area['D']
+                * registered_area + self.add_x_area['D'] / registered_area
             max_expense = self.energy_classes_kwhm2y['F-G'] \
-                * registered_area + self.add_x_area['F-G']
+                * registered_area + self.add_x_area['F-G'] / registered_area
         
         return [min_expense, max_expense]
 
@@ -94,7 +94,7 @@ class Calculations():
             :return: reachable_heat_expense
         """
         # VP dim calculations
-        gaf = 52.5 * registered_area + 1650 / registered_area
+        gaf = 52.5 * registered_area + self.add_x_area['A2010'] / registered_area
         energy_el = gaf / (self.SCOP * 0.9)
         power_expense_yearly = energy_el * self.power_price
 

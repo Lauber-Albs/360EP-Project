@@ -127,7 +127,7 @@ def result(request):
     # Get the energy label of the house,
     # and get the minimum and maximum expenses per kilowatt per year used.
     if reconstruction_year != 0:
-        energy_label = func.find_energy_label_of_building(reconstruction_year)
+        energy_label = main_calc_functions.find_energy_label_of_building(reconstruction_year)
         minimum_expense, maximum_expense = main_calc_functions.calculate_expenses(registered_area, reconstruction_year)
     else:
         energy_label = main_calc_functions.find_energy_label_of_building(construction_year)
