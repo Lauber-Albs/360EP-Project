@@ -159,11 +159,18 @@ def result(request):
 
 def result_failed(request):
     """
-    Result failed.
-    Show reason for failure.
+        Result failed.
+        Show reason for failure.
     """
     # Get reason from request.session dictionary.
     freason = request.session.get('failure_reason')
 
     context = {'freason': freason}
     return render(request, 'ep_bbr/result_failed.html', context)
+
+
+def contact(request):
+    """
+        Contact us page with info.
+    """
+    return render(request, 'ep_bbr/contact.html')
