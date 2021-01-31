@@ -16,7 +16,7 @@
     {% bootstrap_css %}
     {% bootstrap_javascript %}
 
-    <script src="https://kit.fontawesome.com/21abf57f6d.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/b955ff7c2d.js" crossorigin="anonymous"></script>
     {% block extra_head %}{% endblock extra_head %}
     <link rel="stylesheet" type="text/css" href="{% static 'stylefiles/css/base_style.css' %}">
     
@@ -26,9 +26,14 @@
     
     
     <div class="nav-bar">
-      <h2 class="nav-tilbage">
-        <img src="{% static 'img/logo.png' %}" alt="">
-      </h2>
+        <img src="{% static 'img/logo.png' %}" alt="" id="header-logo">
+        <div id="luk-wrap">
+          <div id="luk">
+            <a  href="https://360energipartner.dk/">
+              <i class="fas fa-times fa-4x"></i>
+            </a>
+        </div>
+      </div>
     </div>
     
     <div class="container">
@@ -57,18 +62,58 @@
     
   </body>
   <style>
-    #nav-arrow  {
-    transform: rotateZ(270deg) !important;
-    }
-
     body { font-family: sans-serif; }
 
     .nav-bar {
-    display: inline-block;
+    display: grid;
     background-color: white;
     width: 100%;
-    padding: 2%;
+    padding: 0%;
     border-bottom: 5px solid #00A19A;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    gap: 0px 0px;
+    grid-template-areas:
+      ". .";
+  }
+  
+  #header-logo {
+    height: 50px;
+    margin: 1.5% 2% 0% 2%;
+  }
+
+  #luk-wrap {
+    background-color: rgb(165, 0, 0);
+    width: 10%;
+    margin-left: 90%;
+    border-left: solid 5px #00A19A;
+  }
+  #luk {
+    padding: 2%;
+    text-align: center;
+    transition: all;
+    background: rgb(212, 0, 0);
+    margin-bottom: 5px;
+    position: relative;
+    border: 0px solid transparent;
+    border-radius: 5px;
+    color: black;
+    
+
+  }
+
+  #luk a {
+    text-decoration: none;
+    color: #00A19A;
+  }
+
+  #luk:hover {
+    top: -3px;
+  }
+
+  #luk:active {
+    text-decoration: none;
+    top: 5px;
   }
 
   #footer-callout-wrap {
@@ -100,6 +145,43 @@
     font-weight: inherit;
     display: block;
 
+  }
+
+  
+
+  .fa-times {
+  }
+
+  
+
+  @keyframes borderCC {
+    0% {
+      border-top: linear-gradient(90deg, red 0%, #00A19A 100%);
+    }
+    1% {
+      border-top: linear-gradient(90deg, red 0%, red 2%, #00A19A 100%);
+    }
+    2% {
+      border-top: linear-gradient(90deg, red 0%, red 4%, #00A19A 100%);
+    }
+    3% {
+      border-top: linear-gradient(90deg, red 0%, red 6%, #00A19A 100%);
+    }
+    4% {
+      border-top: linear-gradient(90deg, red 0%, red 8%, #00A19A 100%);
+    }
+    5% {
+      border-top: linear-gradient(90deg, red 0%, red 10%, #00A19A 100%);
+    }
+    6% {
+      border-top: linear-gradient(90deg, red 0%, red 12%, #00A19A 100%);
+    }
+    7% {
+      border-top: linear-gradient(90deg, red 0%, red 14%, #00A19A 100%);
+    }
+    100% {
+      border-top: linear-gradient(90deg, red 0%, red 16%, #00A19A 100%);
+    }
   }
 
   </style>
