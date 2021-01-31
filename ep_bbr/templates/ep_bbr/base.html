@@ -15,7 +15,9 @@
 
     {% bootstrap_css %}
     {% bootstrap_javascript %}
-
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'stylefiles/css/ticons.min.css' %}">
     <script src="https://kit.fontawesome.com/b955ff7c2d.js" crossorigin="anonymous"></script>
     {% block extra_head %}{% endblock extra_head %}
     <link rel="stylesheet" type="text/css" href="{% static 'stylefiles/css/base_style.css' %}">
@@ -46,23 +48,63 @@
       </div>
     </div> <!-- /container -->
 
-    <div id="footer-callout-wrap" class="wpex-bg-gray-100 wpex-py-30 wpex-border-solid wpex-border-gray-200 wpex-border-y wpex-text-gray-700">
-      <div id="footer-callout" class="container wpex-md-flex wpex-md-items-center">
-        <div id="footer-callout-left" class="footer-callout-content wpex-text-xl wpex-md-flex-grow wpex-md-w-75">For mere information, kan du benytte vores kontaktformular døgnet rundt.<br> 
-          Vi bestræber os på at svare tilbage hurtigst muligt.
-          </div>
-        <div id="footer-callout-right" class="footer-callout-button wpex-mt-20 wpex-clr wpex-md-w-25 wpex-md-pl-20 wpex-md-mt-0">
-          <a href="{% url 'ep_bbr:contact' %}" class="theme-button graphical wpex-block wpex-text-center wpex-py-15 wpex-px-20 wpex-m-0 wpex-text-lg">
-            <span class="ticon ticon-wpforms theme-button-icon-left" aria-hidden="true">
 
-            </span>Kontakt os</a>
-          </div>
-        </div>
+    <footer>
+      <div class="fBox">
+        <h1>360° EnergiPartner ApS</h1>
+
+        <ul class="fUl fa-ul">
+          <li>
+            <span class="fa-li">
+              <i class="fas fa-map-marker-alt">
+              </i>
+            </span>
+              Bentzonsvej 44 1. tv. <br>
+                2000  Frederiksberg
+            </li>
+          <li>
+            <span class="fa-li">
+              <i class="fas fa-phone-alt">
+              </i>
+            </span>
+            <a href="tel:+45 93208817">
+              (+45) 93208817
+            </a>
+          </li>
+          <li>
+            <span class="fa-li">
+              <i class="fas fa-envelope">
+              </i>
+            </span>
+            <a href="mailto:info@360energipartner.dk">
+              info@360energipartner.dk
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="fBox" >
+        <h1 style="margin-left: 40px;">Et energisk partnerskab</h1>
+
+        <ul class="fUl">
+          <li style="margin-bottom: 35px">
+            <img src="{% static 'img/logo-white.png' %}" alt="">
+          </li>
+          <li style="color: #00A19A;">
+            CPR:
+            <a href="https://datacvr.virk.dk/data/visenhed?enhedstype=virksomhed&id=41672110">
+              41672110
+            </a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+    <div id="copyright-footer">
+      © Copyright 2021 | 360° EnergiPartner - Alle rettigheder forbeholdes
     </div>
     
   </body>
   <style>
-    body { font-family: sans-serif; }
+    body { font-family: 'ABeeZee', sans-serif; }
 
     .nav-bar {
     display: grid;
@@ -75,6 +117,7 @@
     gap: 0px 0px;
     grid-template-areas:
       ". .";
+
   }
   
   #header-logo {
@@ -143,14 +186,76 @@
     font-family: inherit;
     font-style: inherit;
     font-weight: inherit;
-    display: block;
 
   }
 
+  footer {
+    background: black;
+    padding: 1% 0 1% 15%;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-rows: 1fr;
+    gap: 0px 0%;
+    grid-template-areas:
+      ". . . .";
+    position: absolute;
+    bottom: 23px;
+    width: 100%;
+  }
+
+  .fBox h1 {
+    color: #00A19A;
+    margin-bottom: 20px;
+    font-size: 16.155px;
+    font-weight: 600;
+    margin-left: 10px;
+  }
+
+  .fUl {
+    color: white;
+    list-style: none;
+    vertical-align: baseline;
+    display: block;
+  }
+
+  .fUl li i {
+    margin-right: 15px;
+    color: #00A19A;
+  }
+
+  .fUl li {
+    margin-top: 10px;
+    vertical-align: baseline;
+    display: block;
+    text-align: left;
+    font-weight: 400;
+    width: 100%;
+  }
+
+  .fUl li a {
+    color: white;
+    
+
+  }
+
+  .fUl li a:hover {
+    text-decoration: none;
+    color: #00A19A;
+  }
+
+  #copyright-footer {
+    color: black;
+    background: #00A19A;
+    text-align: center;
+    padding: 2px 0px 2px 0px;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    font-size: 13.845px;
+    font-weight: 700;
+  }
   
 
-  .fa-times {
-  }
 
   
 
